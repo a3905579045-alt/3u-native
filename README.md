@@ -57,7 +57,8 @@ Talk with other players and ask for help in the community's [Discord](https://di
 - **Lock on:** the camera keeps turning to the monster (the Target Cam's, or the nearest large one), also under water;
   bows and bowguns turn to it when they shoot
 - **The map as a piece of the HUD:** the area map, with the hunter's arrow and the monsters' icons, moves, grows, shrinks
-  and hides as one; a **Map** button shows or hides it
+  and hides as one; a **Map** button shows or hides it, and on a 20:9 or 19.5:9 phone it goes left of the buttons at
+  the top right while the touch controls show (**Move the HUD for touch**, on by default)
 - **Customize controls and HUD:** move and resize every button and every part of the HUD (the bars, the clock, the
   hunter's name, the map, the items, the ammo), each part's frame right on it at any screen shape, and **HUD size** from
   60 to 100 %. At 4:3 and with any field of view the HUD stays whole and in its place

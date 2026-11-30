@@ -62,7 +62,9 @@ Habla con otros jugadores y pide ayuda en el [Discord](https://discord.gg/sk5xEj
 - **Fijar al monstruo:** la cámara sigue girando hacia el monstruo (el de la Target Cam, o el grande más cercano), también
   bajo el agua; los arcos y ballestas giran hacia él al disparar
 - **El mapa como una pieza del HUD:** el mapa de la zona, con la flecha del cazador y los íconos de los monstruos, se mueve,
-  crece, se achica y se oculta junto; un botón **Mapa** lo muestra u oculta
+  crece, se achica y se oculta junto; un botón **Mapa** lo muestra u oculta, y en un teléfono 20:9 o 19,5:9 va a la
+  izquierda de los botones de arriba a la derecha mientras se ven los controles táctiles (**Acomodar el HUD para el
+  táctil**, activado por defecto)
 - **Personalizar controles y HUD:** mover y cambiar el tamaño de cada botón y de cada parte del HUD (las barras, el reloj,
   el nombre del cazador, el mapa, los objetos, la munición), con el marco de cada parte justo encima en cualquier forma de
   pantalla, y **Tamaño del HUD** de 60 a 100 %. En 4:3 y con cualquier campo de visión el HUD queda entero y en su lugar

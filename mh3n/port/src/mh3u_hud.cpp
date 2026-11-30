@@ -94,7 +94,34 @@ bool MapBox(const Guest& g, u32 sign, float box[4], bool trace) {
 }
 
 std::atomic<bool> in_quest{false};  // (the frame's step: in a quest, where the HUD's sprites are)
+
+// (MHXX's touch arrangement, mhxn mhxx_hud.inc) hud_touch, the app's "Move the HUD for touch" while its touch controls
+// show: the pixels the area map goes left, out of the way of the right thumb's buttons at the top right (ZL, ZR, the
+// camera's L, the Lock-on and Y: the app's places, out to 0.49 of the screen's height from its right edge and from 0.15
+// to 0.51 of it down), while it stays in the picture's right half: the 20:9 and 19.5:9 phones (with hud_edges the map
+// goes to the right edge, under those buttons). A narrower screen keeps it at the edge, the buttons over it, as before.
+// The picture is widened to the screen: one of the screen's heights is wide / widescreen of its rows. Worked out from the
+// game's place alone (its side's edge, at the part's size): that is the map's own place there, and the player's offset
+// moves it from it. `wide` and `edge`: Mh3uHudRows'.
+float TouchMapShift(const Settings& settings, std::uint32_t wide, std::uint32_t edge) {
+    if (!settings.hud_touch || wide == 0 || settings.widescreen <= 0.0f) return 0.0f;
+    const float* r = PARTS[HUD_MAP].rect;
+    float box[4] = {r[0] * 400.0f, r[1] * 240.0f, r[2] * 400.0f, r[3] * 240.0f};
+    if (map_box[2] > map_box[0]) std::copy(map_box, map_box + 4, box);
+    const float R = static_cast<float>(wide), C = 240.0f;
+    const float column = 0.49f * R / settings.widescreen;
+    const float out = edge != 0 ? (static_cast<float>(edge) - 400.0f) * 0.5f : 0.0f;
+    const float size = std::clamp(settings.hud_size, 0.6f, 1.0f) * settings.hud_k[HUD_MAP];
+    const float ax = (R - 400.0f) * 0.5f + static_cast<float>(PARTS[HUD_MAP].side) * out + PARTS[HUD_MAP].anchor[0] * 400.0f;
+    const float ay = PARTS[HUD_MAP].anchor[1] * 240.0f;
+    const float ax400 = PARTS[HUD_MAP].anchor[0] * 400.0f;
+    const float left = ax + (box[0] - ax400) * size, right = ax + (box[2] - ax400) * size;
+    const float top = ay + (box[1] - ay) * size, bottom = ay + (box[3] - ay) * size;
+    const float need = right - (R - column);
+    return need > 0.0f && top < 0.51f * C && bottom > 0.15f * C && left - need >= 0.5f * R ? need : 0.0f;
+}
 std::atomic<bool> bow_hud{false};   // (the frame's step: a quest with the bow, SetBow)
+std::atomic<float> touch_map_shift{0.0f};  // (the frame's step: TouchMapShift, the pixels the map goes left; PartDraw)
 
 struct Held {
     u32 unit = 0;
@@ -115,6 +142,10 @@ int PartOf(std::string_view name) {
 
 bool InQuest() {
     return in_quest.load(std::memory_order_relaxed);
+}
+
+float TouchShift(int part) {
+    return part == HUD_MAP ? touch_map_shift.load(std::memory_order_relaxed) : 0.0f;
 }
 
 bool Bow() {
@@ -204,6 +235,7 @@ void Step(const Guest& g, u32 frame, const Settings& settings, const UnitView* u
     std::uint32_t wide = 0, edge = 0;
     float stretch = 1.0f;
     Hooks::Mh3uHudRows(&wide, &edge, &stretch);
+    touch_map_shift.store(TouchMapShift(settings, wide, edge), std::memory_order_relaxed);
     // (a ranged weapon's panel over the items, drawn now: the base uIDCockpit's coatings with the bow, the bowgun's units)
     bool ranged_panel = quest && Bow();
     for (std::size_t i = 0; i < count && quest && !ranged_panel; ++i) {
@@ -228,7 +260,8 @@ void Step(const Guest& g, u32 frame, const Settings& settings, const UnitView* u
         p.offset[0] = settings.hud_dx[k], p.offset[1] = settings.hud_dy[k];
         p.scale = size;
         // (in the picture's pixels: the part's corner, where it is drawn with its side's shift and the player's move)
-        const float ax = middle + static_cast<float>(PARTS[k].side) * out + PARTS[k].anchor[0] * 400.0f + settings.hud_dx[k];
+        const float ax = middle + static_cast<float>(PARTS[k].side) * out + PARTS[k].anchor[0] * 400.0f + settings.hud_dx[k] -
+                         (k == HUD_MAP ? touch_map_shift.load(std::memory_order_relaxed) : 0.0f);
         const float ay = PARTS[k].anchor[1] * 240.0f + settings.hud_dy[k];
         const float ax400 = PARTS[k].anchor[0] * 400.0f, ay240 = PARTS[k].anchor[1] * 240.0f;
         float box[4] = {PARTS[k].rect[0] * 400.0f, PARTS[k].rect[1] * 240.0f, PARTS[k].rect[2] * 400.0f,
@@ -323,7 +356,7 @@ namespace {
 bool PartDraw(int k, float* size, float* dx, float* dy, float* anchor_x, float* anchor_y, bool* hidden) {
     const Settings& settings = CurrentSettings();
     *size = std::clamp(settings.hud_size, 0.6f, 1.0f) * settings.hud_k[k];
-    *dx = settings.hud_dx[k], *dy = settings.hud_dy[k];
+    *dx = settings.hud_dx[k] - Hud::TouchShift(k), *dy = settings.hud_dy[k];
     *anchor_x = Hud::PartAnchor(k, 0) * 400.0f, *anchor_y = Hud::PartAnchor(k, 1) * 240.0f;
     *hidden = settings.hud_hidden[k];
     return *hidden || std::fabs(*size - 1.0f) > 1e-3f || *dx != 0 || *dy != 0;

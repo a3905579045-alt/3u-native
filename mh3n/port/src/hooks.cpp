@@ -209,6 +209,9 @@ struct Options {
     bool bow_aim = true;          // bow_aim / MH4U_BOW_AIM (1.0.1.1): a bow's shot goes to the monster as it is let go
                                   // (BowAimStep), on unless "off"
     bool hud_edges = true;  // hud_edges / MH4U_HUD_EDGES: with wide_render, HUD to the edges
+    // hud_touch / MH4U_HUD_TOUCH (the app's "Move the HUD for touch", while its touch controls are on the screen): on a
+    // wide screen the map left of the right thumb's buttons at the top right (mh3u_hud.cpp, TouchMapShift)
+    bool hud_touch = false;
     float hud_anchor = 0;   // hud_anchor (the PC app's HUD anchor): the HUD's sides no further out than this aspect
                             // ratio's width ("16:9", "21:9", "32:9"; 0, "whole": the picture's edges)
     u32 trace_layout = 0;   // trace_layout / MH4U_TRACE_LAYOUT: log HUD objects every n frames
@@ -450,6 +453,8 @@ void Set(Options& o, const std::string& key, const std::string& value) {
         o.net_sync_slack = std::max(0.0f, std::strtof(value.c_str(), nullptr));
     } else if (key == "hud_edges") {
         o.hud_edges = IsOn(value);
+    } else if (key == "hud_touch") {
+        o.hud_touch = IsOn(value);
     } else if (key == "hud_anchor") {
         o.hud_anchor = value == "whole" || value == "off" ? 0.0f : ParseAspect(value);
     } else if (key == "trace_layout") {
@@ -570,6 +575,7 @@ Options LoadOptions(std::vector<std::string>& log) {
         {"MH4U_QUICK_ITEMS", "quick_items"},
         {"MH4U_BOW_AIM", "bow_aim"},
         {"MH4U_HUD_EDGES", "hud_edges"},
+        {"MH4U_HUD_TOUCH", "hud_touch"},
         {"MH4U_HUD_SIZE", "hud_size"},
         {"MH4U_DITHER", "dither"},
         {"MH4U_STEREO_3D", "stereo_3d"},
@@ -3895,6 +3901,8 @@ void ConfigureMh3u() {
     s.quick_items = options.quick_items;
     s.trace_state = options.trace_state_actions ? 2 : options.trace_state ? 1 : 0;
     s.hud_size = options.hud_size;
+    s.hud_touch = options.hud_touch;
+    s.widescreen = options.widescreen;
     for (int k = 0; k < HUD_PART_COUNT; ++k) {
         s.hud_dx[k] = options.hud_dx[k], s.hud_dy[k] = options.hud_dy[k];
         s.hud_k[k] = options.hud_k[k], s.hud_hidden[k] = options.hud_hidden[k];
@@ -4467,7 +4475,7 @@ bool SetOption(const std::string& key, const std::string& value) {
         "kick",
         "target", "skip", "skip_panel", "skip_hint", "skip_end", "skip_end_hold", "touch_overlay",
         "quest_overlay", "target_overlay",
-        "hud_edges", "hud_anchor", "trace_frames", "trace_layout", "trace_panels", "bloom", "motion_blur",
+        "hud_edges", "hud_touch", "hud_anchor", "trace_frames", "trace_layout", "trace_panels", "bloom", "motion_blur",
         "depth_of_field", "radial_blur", "haze", "trace_filters", "trace_state", "item_bar", "hud_probe", "hud_size",
         "qol_hold_gather", "qol_flex_cancel", "qol_sharpen_cancel", "qol_rewards_no_limit", "rewards_send_all",
         "supply_box_wait",

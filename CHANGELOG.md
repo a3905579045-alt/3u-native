@@ -2,6 +2,20 @@
 
 [Español más abajo](#español)
 
+## 1.0.2.5
+
+It installs over 1.0.2.1 and 1.0.2, and your code library stays valid: there's no need to build it again.
+
+- **Less work for the phone in every frame:** the game's 3D models were copied again for the graphics card in every
+  frame, although most of them don't change from one frame to the next. Now each one is copied once and used again
+  until the game changes it, and the picture is exactly the same.
+- **The monsters' health bars no longer go under the FPS counter:** on 20:9 phones the counter at the top lay over the
+  bars. Where the two meet, the bars now go just under it; on narrower screens nothing changes.
+- **Move the HUD for touch** (new, on by default: gear, **Controls**, **Touch controls**): with **HUD at the screen's
+  edges**, the area map went to the right edge, under the buttons there. While the touch controls are on the screen of
+  a 20:9 or 19.5:9 phone, the map now goes left of the buttons at the top right. It can still be moved in **Customize
+  controls and HUD**. Off, or with a controller, the map is where it was.
+
 ## 1.0.2.1
 
 It installs over 1.0.2, and your code library stays valid: there's no need to build it again.
@@ -91,6 +105,22 @@ hour and a half on a low-end one; on a PC 10 to 40 minutes).
 ---
 
 ## Español
+
+## 1.0.2.5
+
+Se instala encima de la 1.0.2.1 y de la 1.0.2, y tu librería de código sigue sirviendo: no hace falta crearla de nuevo.
+
+- **Menos trabajo para el teléfono en cada cuadro:** los modelos 3D del juego se volvían a copiar para la placa de video
+  en cada cuadro, aunque casi todos no cambian de un cuadro al siguiente. Ahora cada uno se copia una vez y se vuelve a
+  usar hasta que el juego lo cambia, y la imagen es exactamente la misma.
+- **Las barras de vida de los monstruos ya no quedan debajo del contador de FPS:** en los teléfonos 20:9 el contador de
+  arriba tapaba las barras. Donde se juntan, las barras ahora van justo debajo de él; en pantallas más angostas no
+  cambia nada.
+- **Acomodar el HUD para el táctil** (nuevo, activado por defecto: engranaje, **Controles**, **Controles táctiles**): con
+  **HUD en los bordes de la pantalla**, el mapa de la zona iba al borde derecho, debajo de los botones de ahí. Mientras
+  los controles táctiles están en la pantalla de un teléfono 20:9 o 19,5:9, el mapa ahora va a la izquierda de los
+  botones de arriba a la derecha. Se sigue pudiendo mover en **Personalizar controles y HUD**. Desactivado, o con un
+  mando, el mapa queda donde estaba.
 
 ## 1.0.2.1
 

@@ -94,6 +94,7 @@ void Reset();
 float PartAnchor(int part, int axis);
 const float* PartRect(int part);
 bool InQuest();  // (the last frame's step was in a quest)
+float TouchShift(int part);  // (the last frame's step: the pixels hud_touch moves the part left, TouchMapShift)
 bool Bow();      // (... with the bow: SetBow, after the hunter's weapon is known)
 void SetBow(bool bow);
 /// After the units are known: the HUD's parts as the options say (hud_size, hud_<part>), and the app's view of them in

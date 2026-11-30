@@ -39,6 +39,8 @@ struct Settings {
     float hud_dx[Hooks::HUD_PART_COUNT] = {}, hud_dy[Hooks::HUD_PART_COUNT] = {};
     float hud_k[Hooks::HUD_PART_COUNT] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
     bool hud_hidden[Hooks::HUD_PART_COUNT] = {};
+    bool hud_touch = false;  // hud_touch: the touch arrangement (mh3u_hud.cpp: the map clear of the right thumb's buttons)
+    float widescreen = 0.0f;  // widescreen: the screen's shape (the picture is widened to it)
 };
 void Configure(const Settings& settings);
 
