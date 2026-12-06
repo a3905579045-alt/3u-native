@@ -17,6 +17,7 @@ set(MH4N_HUNT_AIDS_SOURCE "${MH4N_REPO_ROOT}/port/src/hunt_aids.cpp")
 set(MH4N_PRESENCE_SOURCE "${MH4N_REPO_ROOT}/port/src/presence.cpp")  # (the PC app's Discord Rich Presence)
 set(MH4N_WEAPON_TREE_SOURCE "${MH4N_REPO_ROOT}/port/src/weapon_tree.cpp")  # (the Smithy's weapon tree, 1.0.2)
 set(MH4N_MH3U_QOL_SOURCE "${MH4N_REPO_ROOT}/port/src/mh3u_qol.cpp")  # (MH3U's gameplay features: an MH3U library only)
+set(MH4N_MH3U_ONLINE_SOURCE "${MH4N_REPO_ROOT}/port/src/mh3u_online.cpp")  # (MHGU's online options on MH3U, 1.0.3)
 # MH3U's own: its state, single screen and HUD from its memory (port/src/mh3u.h; nothing of it runs with MH4U's library)
 set(MH4N_MH3U_SOURCES "${MH4N_REPO_ROOT}/port/src/mh3u_state.cpp" "${MH4N_REPO_ROOT}/port/src/mh3u_game.cpp"
     "${MH4N_REPO_ROOT}/port/src/mh3u_hud.cpp" "${MH4N_REPO_ROOT}/port/src/mh3u_panels.cpp"
@@ -34,7 +35,7 @@ if (EXISTS "${MH4N_HOOKS_SOURCE}" AND EXISTS "${MH4N_PLATFORM_HEADER}"
     endif()
     set(mh4n_platform_available ON)
     list(APPEND mh4n_platform_sources "${MH4N_GATHER_SOURCE}")
-    list(APPEND mh4n_platform_sources "${MH4N_MH3U_QOL_SOURCE}")
+    list(APPEND mh4n_platform_sources "${MH4N_MH3U_QOL_SOURCE}" "${MH4N_MH3U_ONLINE_SOURCE}")
     list(APPEND mh4n_platform_sources ${MH4N_MH3U_SOURCES})
     # the health bars' monster names from the game's RomFS (1.0.1.1): this module's own, it reads port/src's hunt aids
     list(APPEND mh4n_platform_sources monster_names.cpp)

@@ -174,6 +174,7 @@ constexpr u16 NEUTRAL_ACTIONS[] = {0x00, 0x16, 0x1f, 0x6a};  // mode 0's neutral
 struct Options {
     bool hold_gather = false, flex_cancel = false, sharpen_cancel = false, rewards_no_limit = false;
     bool rewards_send_all = false, gather_all = false;
+    int eat_fast = 0;                // eat_fast: 0 the game's, 1 as with Speed Eating, 2 drinks faster still (EatStep)
     u64 skip_end = PAD_ZL | PAD_ZR;  // (PadBits)
     u64 target = PAD_ZL;             // the Target Cam's next monster (PadBits; only ZL or ZR, the app's)
     float skip_end_hold = 1.0f;
@@ -1034,6 +1035,57 @@ void EatTrace(RCtx* ctx) {
     Log(fmt::format("eat trace: f{} action {:02x} speed {:.2f}", frame, action, ReadF32(ctx, state + 0x600)));
 }
 
+// ── Eating and drinking faster (eat_fast; MHXX's key, the app's two eating cheats up to 1.0.2.5 as an option) ──
+// What those cheats wrote, between two frames, for this console's hunter: the Speed Eating skill (0xb1) in the last of
+// the hunter's ten active skills (the state block's + 0xdfc, u16 each, as EatTrace reads them) while that one is empty,
+// and a drink's or a meal's (mode 0, actions 0x35 and 0x37) motion speed (+ 0x600) at 1 made 1.8 ("faster": 2.5), so
+// the whole of it goes at that speed (the skill alone gives 1.8 only in the frames 0x008eb3e4 lets through). Off, the
+// skill the port put there is taken out again at once (the cheats' stayed until the next quest).
+constexpr u32 STATE_LAST_SKILL = 0xe0e;    // u16: the last of the hunter's active skills (+ 0xdfc .. + 0xe0e)
+constexpr u16 SKILL_SPEED_EATING = 0xb1;
+constexpr u32 STATE_MOTION_SPEED = 0x600;  // f32: the action's motion speed
+constexpr u16 ACTION_DRINK = 0x35, ACTION_MEAT = 0x37;
+constexpr u32 SPEED_1 = 0x3f800000, SPEED_1_8 = 0x3fe66666, SPEED_2_5 = 0x40200000;  // (f32 bits, as the cheats')
+u32 eat_state = 0;   // the state block whose last skill the port filled, 0 none
+u32 eat_logged = 0;  // (the action whose speed was logged)
+
+void EatStep(RCtx* ctx) {
+    const u32 hunter = LocalHunter(ctx);
+    const u32 state = hunter ? rd32(ctx, hunter + HUNTER_STATE) : 0;
+    if (!HeapPointer(state)) {
+        eat_state = 0;
+        return;
+    }
+    if (options.eat_fast <= 0) {
+        if (eat_state == state && rd16(ctx, state + STATE_LAST_SKILL) == SKILL_SPEED_EATING) {
+            wr16(ctx, state + STATE_LAST_SKILL, 0);
+            Log("eat_fast: off, the Speed Eating the port gave the hunter taken out");
+        }
+        eat_state = 0;
+        return;
+    }
+    if (rd16(ctx, state + STATE_LAST_SKILL) == 0) {  // (as the cheats did: again whenever the game empties it)
+        wr16(ctx, state + STATE_LAST_SKILL, SKILL_SPEED_EATING);
+        if (eat_state != state) {
+            Log(fmt::format("eat_fast: the hunter eats and drinks as with Speed Eating{}",
+                            options.eat_fast >= 2 ? ", faster still" : ""));
+        }
+        eat_state = state;
+    }
+    const u32 action = rd16(ctx, state + STATE_ACTION);
+    if (rd8(ctx, state + STATE_MODE) != 0 || (action != ACTION_DRINK && action != ACTION_MEAT)) {
+        eat_logged = 0;
+        return;
+    }
+    if (rd32(ctx, state + STATE_MOTION_SPEED) == SPEED_1) {
+        wr32(ctx, state + STATE_MOTION_SPEED, options.eat_fast >= 2 ? SPEED_2_5 : SPEED_1_8);
+        if (eat_logged != action) {
+            Log(fmt::format("eat_fast: action {:02x} at {} times the speed", action, options.eat_fast >= 2 ? "2.5" : "1.8"));
+            eat_logged = action;
+        }
+    }
+}
+
 // ── The end of the wait after a quest (skip_end) ──
 
 double end_hold_since = 0;
@@ -1303,6 +1355,7 @@ void Reset() {
     end_hold_since = 0, end_requested = end_cut = false, quest_seen = 0;
     rewards_held_at = -1.0f, rewards_sent_list = 0;
     hold_gathering = false, points_valid = false, points_hunter = 0, pouch_seen = 0;
+    eat_state = 0, eat_logged = 0;
     target_held = 0;
 }
 
@@ -1313,6 +1366,7 @@ bool SetOption(const std::string& key, const std::string& value) {
     else if (key == "qol_rewards_no_limit") options.rewards_no_limit = IsOn(value);
     else if (key == "rewards_send_all") options.rewards_send_all = IsOn(value);
     else if (key == "gather_all") options.gather_all = IsOn(value);
+    else if (key == "eat_fast") options.eat_fast = value == "faster" || value == "2" ? 2 : IsOn(value) ? 1 : 0;
     else if (key == "skip_end") options.skip_end = PadBits(value);
     else if (key == "target") options.target = PadBits(value) & (PAD_ZL | PAD_ZR);
     else if (key == "skip_end_hold") options.skip_end_hold = std::clamp(std::strtof(value.c_str(), nullptr), 0.2f, 10.0f);
@@ -1373,6 +1427,7 @@ void Frame(RCtx* ctx) {
     GatherStep(ctx);
     TargetStep(ctx);
     if (options.aim_trace) AimTrace(ctx);
+    EatStep(ctx);
     if (options.eat_trace) EatTrace(ctx);
 #ifndef __ANDROID__
     PresenceStep(ctx);
@@ -1387,6 +1442,10 @@ bool Supports(const std::string& key) {
         "rewards_palico",   // the rewards screen has no Palico's lists in MH3U
         "kick",             // the port's kick button: MH4U's touch-panel kick; MH3U has no such panel action
         "skip",             // the touch screen's Skip after a quest: MH3U has none (the end of the wait, skip_end, does it)
+        "grass",            // MHXX's Grass: none of MH3U's 4386 archives has a grass field (no rGrass2, rGrass or
+                            // rGrass2Setting resource), so uGrass2 is never made and there is nothing to leave out
+        "event_skip",       // A on an event scene: MH3U's scenes are no schedulers of "event\\" (no rScheduler of its archives
+                            // has such a path; its cutscenes are movies and sEvDemo's), so there is nothing to speed up
         // (Shown since mh3u-final, seen on the phones in the Moga Woods' area 1: gather_all, one press spent each point
         // with the point's own items in the pouch; qol_hold_gather, A held gathered a point again and again, 3 then 2
         // Herbs. Shown since mh3u-pcfinal, seen in MH3U.exe after The Fisherman's Tale and since mh3u-faltan on the

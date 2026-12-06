@@ -94,7 +94,8 @@ Talk with other players and ask for help in the community's [Discord](https://di
 - **Move to cancel the flex**, and **B cancels the sharpening**
 - **The rewards screen with no time limit**, and **ZL+ZR ends the wait** after a quest
 - **Send all to the box:** the rewards screen's **Send to Item Box** sends every reward at once
-- **Faster eating and drinking:** MH3U's own cheats come with the app (off)
+- **Eat and drink faster:** potions, drinks and meat as fast as with the Speed Eating skill, or faster still (off as it
+  comes; until 1.0.2.5 these were two cheats, which are taken out of your cheats)
 - **The Smithy's weapon tree:** while the Smithy's Forge or Upgrade list shows a weapon, a button (or the right stick)
   opens its tree with the game's icons: each weapon's attack, element or status (a hidden one with Awaken), sharpness,
   affinity, slots, rarity and what forging or upgrading it takes
@@ -206,6 +207,9 @@ few options say they need a restart, which **Save and restart** does for you. On
 - **Frame rate limit:** 15 to 240. 30 is the console's, heats the phone less and saves battery; above 60 is for fast
   phones with a screen that fast.
 - **Low-end mode:** **Off**, **On**, **Toaster** or **Brick**. You can still change each of its options afterwards.
+- **Mipmaps** (on as it comes): far textures are drawn from the smaller copies of them the game keeps, with the game's own
+  filters and level of detail, as the console draws them, so far ground, walls and grass don't shimmer when the camera
+  moves. Off: every texture at its full size, as before. It uses a little more memory. It applies at once.
 - **Single-screen mode** (gear, **Graphics & Audio**, **Screen and HUD**, on unless you turn it off): see
   [What it does](#display-and-performance). The touch screen's button (or key) brings the touch screen back, with the
   menus on it, as on the console.
@@ -240,9 +244,10 @@ MH3U plays together in **Port Tanzia**: at Moga Village's pier, Neko's ferry tak
 your own for others to join; **Friend Search** finds the ports of the hunters in your hub or room. Then the Tavern's quest
 board, as on the console.
 
-- **Hubs: online with no ports to open.** Gear, **Multiplayer**, **Join a hub** lists the hubs on the community's server:
-  join one, or **Create a hub** for your friends (a name, and a password if you like). Phones and PCs play in the same
-  hubs. MH3U's hubs are its own: MH3U and MH4U players never meet in one.
+- **Hubs: online with no ports to open.** Gear, **Multiplayer**, **Join a hub** lists the hubs on the hub server: join
+  one, or **Create a hub** for your friends (a name, and a password if you like). Phones and PCs play in the same hubs.
+  MH3U's hubs are its own: MH3U and MH4U players never meet in one. The default hub server is `meoli.viewdns.net`, a
+  community server run by Klark231, a player (not by this project).
 - **Rooms on your network:** **Host a room**, and the others **Search this network** in **Join a room**. Rooms in Azahar's
   format work with Azahar too.
 - **The chat:** a window over the game, with tabs, in rooms and hubs; on PC, **/** opens it.
@@ -250,6 +255,19 @@ board, as on the console.
 - **Leaving on a quest together:** at the Tavern's pier the host's A says **Depart on Quest** and the others' **Stand By
   for Departure**, in the same spot. If the host's A shows the other hunter's name instead (standing right behind them),
   take a step aside or under the arch until it says **Depart on Quest**: then **Confirm Departure** comes up.
+
+**Monster health, Moga quests and small monsters** (three options of MHGU for Android, under the gear, **Multiplayer**):
+
+- **Monster health:** the large monsters' health in Port Tanzia's quests by the number of hunters on the quest, one value
+  each for 1, 2, 3 and 4 hunters (x1.00 is the game's, as it comes). It applies from the next quest. In someone else's
+  port its host's values are used, so everyone fights the same monster (players on Azahar see the game's health). Moga's
+  quests played in Moga stay as the game has them.
+- **Moga quests in Port Tanzia** (on as it comes): L or R on a level's quest list at the port's counter shows that level's
+  Moga village quests your save has unlocked, to play them with others; L or R again, the port's. Whoever joins one needs
+  nothing more. Their large monsters' health: **Moga quests in the port** (x2.00 as it comes, on the **Monster health**
+  page), then the hunters' value.
+- **Sync small monsters** (on as it comes): in a quest with others, the first hunter in an area runs its small monsters and
+  the others see the same ones in the same places (the game runs them on each phone apart). Everyone needs it on.
 
 Played during development: a phone and a PC in one hub and on one network, each of them the host, with quests together of
 8 to 10 minutes and no one dropped; two phones in one hub, with a quest together; and a whole quest between a phone host
@@ -477,6 +495,7 @@ Rights holders: please open an issue to get in touch.
 - MH3U for Android and PC is made from [MH4U for Android and PC](https://github.com/khorne-hub/4u-native), by the same
   author; from the same author too, [MHGU for Android and PC](https://github.com/khorne-hub/gu-native). Parts of the PC
   version (its stats readout, its zip reader and Discord Rich Presence) follow MHGU for PC's.
+- Default hub server: meoli.viewdns.net, by Klark231.
 - Contributed to development:
   - tabarong
   - Klark231

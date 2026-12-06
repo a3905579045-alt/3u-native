@@ -10,6 +10,7 @@
 #include "swkbd_bridge.h"
 #include "gather.h"  // (gather everything in one press, 1.0.1)
 #include "mh3u_qol.h"  // (MH3U's own gameplay features: the camera, the end of a quest, the rewards)
+#include "mh3u_online.h"  // (MHGU's online options on MH3U)
 #include "mh3u.h"    // (MH3U's library: its own state, single screen and HUD, mh3u_*.cpp)
 
 #include <algorithm>
@@ -375,6 +376,7 @@ float ParseAspect(const std::string& v) {
 
 void Set(Options& o, const std::string& key, const std::string& value) {
     Mh3uQol::SetOption(key, value);  // (MH3U's copies of the comforts' and the quest end's options)
+    Mh3uOnline::SetOption(key, value);  // (MHGU's online options: the monsters' health by the hunters, mh3u_online.cpp)
     if (key == "fps") {
         o.fps_cap = std::max(0.0f, std::strtof(value.c_str(), nullptr));
     } else if (key == "pace") {
@@ -534,6 +536,7 @@ Options LoadOptions(std::vector<std::string>& log) {
     Options o;
     Gather::Reset();  // (gather.cpp's options are read with these: off unless set)
     Mh3uQol::Reset();
+    Mh3uOnline::Reset();
     Gather::SetLog([](const std::string& line) { LogInfo("{}", line); });
     const std::string path = P().UserDir() + "mh4u.ini";
     // through the platform, not std::ifstream: on Android the user folder is not the host's
@@ -602,6 +605,7 @@ Options LoadOptions(std::vector<std::string>& log) {
         {"MH4U_DLC_FLAGS", "dlc_flags"},
         {"MH4U_SINGLE_SCREEN", "single_screen"},
         {"MH4U_EFFECTS", "effects"},
+        {"MH4U_EAT_FAST", "eat_fast"},
         {"MH4U_MONSTERS_ON_MAP", "monsters_on_map"},
         {"MH4U_DAMAGE_NUMBERS", "damage_numbers"}};
     for (const auto& [var, key] : env) {
@@ -3998,6 +4002,7 @@ void Mh3uFrameTiming(RCtx* ctx, RFunc original) {
     }
     P().NetSyncFrame();
     Mh3uQol::Frame(ctx);  // (MH3U's gameplay features: mh3u_qol.cpp)
+    Mh3uOnline::Frame(ctx);  // (the port's host's monster health, the table scaled for a quest: mh3u_online.cpp)
     Mh3uGfxFrame(ctx);  // (mh3u_gfx.inc)
     game_cap = MH3U_CONSOLE_FPS;
     const u32 main = ctx->r[0];  // (the sMain)
@@ -4017,6 +4022,8 @@ void Mh3uFrameTiming(RCtx* ctx, RFunc original) {
 constexpr Hook MH3U_HOOKS[] = {
     {0x005920b0, "sMain::updateFrameTiming", Mh3uFrameTiming},
     {HuntAids::mh3u::PART_DAMAGE, "uEnemy::addPartDamage", HuntAids::Mh3uPartDamage},  // (each hit's kind: the damage numbers' By hit)
+    {0x002dbc8c, "mh3u:sEnemyNet::receive", Mh3uOnline::EmReceive},  // (the small monsters synced: mh3u_online.cpp)
+    {0x00614bbc, "mh3u:sLobby::makeQuestList", Mh3uOnline::ListBuild},  // (Moga's quests at the counter: mh3u_online.cpp)
 };
 
 /// Install's part for an MH3U library: the options that don't read the game (the frame-rate cap, the refresh rate, the
@@ -4045,6 +4052,7 @@ std::vector<std::string> InstallMh3u(const RCodeInfo& info, std::vector<std::str
         }
     }
     Mh3uQol::Install(info, log, &P(), [](const std::string& line) { LogInfo("{}", line); });
+    Mh3uOnline::Install(&P(), [](const std::string& line) { LogInfo("{}", line); }, log);
     log.push_back(fmt::format("MH3U: {} of {} hook points set", std::size(MH3U_HOOKS) - missing_hook_points,
                               std::size(MH3U_HOOKS)));
     Mh3uGfxInstall(info, log);  // (mh3u_gfx.inc: the picture's options and hook points)
@@ -4424,6 +4432,9 @@ bool SetOption(const std::string& key, const std::string& value) {
     if (Mh3uQol::SetOption(key, value)) {  // (its own traces; the shared options go on below too)
         return true;
     }
+    if (Mh3uOnline::SetOption(key, value)) {  // (monster_hp_*, mh3u_online_trace: from the next quest on)
+        return true;
+    }
     if (Mh3u::SetOption(key, value)) {  // (MH3U's own: mh3u.h)
         return true;
     }
@@ -4479,7 +4490,7 @@ bool SetOption(const std::string& key, const std::string& value) {
         "depth_of_field", "radial_blur", "haze", "trace_filters", "trace_state", "item_bar", "hud_probe", "hud_size",
         "qol_hold_gather", "qol_flex_cancel", "qol_sharpen_cancel", "qol_rewards_no_limit", "rewards_send_all",
         "supply_box_wait",
-        "single_screen", "effects", "quick_items", "bow_aim"};
+        "single_screen", "effects", "eat_fast", "quick_items", "bow_aim"};
     if (std::find(std::begin(live), std::end(live), key) == std::end(live) && HudPartIndex(key) < 0) {
         return false;
     }

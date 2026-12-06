@@ -102,7 +102,8 @@ Habla con otros jugadores y pide ayuda en el [Discord](https://discord.gg/sk5xEj
 - **Moverse cancela el flex**, y **B cancela el afilado**
 - **La pantalla de recompensas sin límite de tiempo**, y **ZL+ZR termina la espera** después de una misión
 - **Enviar todo a la caja:** el **Enviar a la caja de objetos** de las recompensas manda todas de una vez
-- **Comer y beber más rápido:** los trucos propios del MH3U vienen con la app (apagados)
+- **Comer y beber más rápido:** pociones, bebidas y carne tan rápido como con la habilidad Comer rápido, o más rápido
+  aún (apagado como viene; hasta la 1.0.2.5 eran dos trucos, que se sacan de tus trucos)
 - **El árbol de armas de la herrería:** mientras la lista de Forjar o Mejorar de la herrería muestra un arma, un botón (o
   la palanca derecha) abre su árbol con los íconos del juego: el ataque de cada arma, su elemento o estado (uno oculto, con
   Despertar), el filo, la afinidad, las ranuras, la rareza y lo que pide forjarla o mejorarla
@@ -222,6 +223,10 @@ Solo aparece lo que tiene el MH3U.
 - **Límite de cuadros por segundo:** de 15 a 240. 30 es el de la consola, calienta menos el teléfono y ahorra batería; más
   de 60 es para teléfonos rápidos con una pantalla así de rápida.
 - **Modo gama baja:** **No**, **Sí**, **Tostadora** o **Ladrillo**. Después puedes cambiar igual cada una de sus opciones.
+- **Mipmaps** (activado como viene): las texturas lejanas se dibujan con las copias más pequeñas que el juego trae de ellas,
+  con los filtros y el nivel de detalle del propio juego, como las dibuja la consola, así el suelo, las paredes y el pasto
+  lejanos no titilan al mover la cámara. Apagado: cada textura a su tamaño completo, como antes. Usa un poco más de
+  memoria. Se aplica al momento.
 - **Modo de pantalla única** (engranaje, **Gráficos y audio**, **Pantalla y HUD**, prendido salvo que lo apagues): mira
   [Qué ofrece](#imagen-y-rendimiento). El botón (o la tecla) de la pantalla táctil la trae de vuelta, con los menús en ella,
   como en la consola.
@@ -258,9 +263,11 @@ El MH3U se juega con otros en **Puerto Tanzia**: en el muelle de la Aldea Moga, 
 un puerto propio para que otros entren; **Friend Search** encuentra los puertos de los cazadores de tu hub o tu sala.
 Después, el tablón de misiones de la Taberna, como en la consola.
 
-- **Hubs: en línea sin abrir puertos.** Engranaje, **Multijugador**, **Entrar a un hub** lista los hubs del servidor de la
-  comunidad: entra a uno, o usa **Crear un hub** para tus amigos (un nombre, y una contraseña si quieres). Los teléfonos y las PC
-  juegan en los mismos hubs. Los hubs del MH3U son propios: los jugadores del MH3U y del MH4U nunca coinciden en uno.
+- **Hubs: en línea sin abrir puertos.** Engranaje, **Multijugador**, **Entrar a un hub** lista los hubs del servidor de
+  hubs: entra a uno, o usa **Crear un hub** para tus amigos (un nombre, y una contraseña si quieres). Los teléfonos y las PC
+  juegan en los mismos hubs. Los hubs del MH3U son propios: los jugadores del MH3U y del MH4U nunca coinciden en uno. El
+  servidor de hubs predeterminado es `meoli.viewdns.net`, un servidor de la comunidad que mantiene Klark231, un jugador (no
+  este proyecto).
 - **Salas en tu red:** **Crear una sala**, y los demás **Buscar en esta red** en **Entrar a una sala**. Las salas con el
   formato de Azahar también funcionan con Azahar.
 - **El chat:** una ventana sobre el juego, con pestañas, en salas y hubs; en la PC, **/** lo abre.
@@ -270,6 +277,22 @@ Después, el tablón de misiones de la Taberna, como en la consola.
   **Stand By for Departure**, en el mismo lugar. Si la A del anfitrión muestra el nombre del otro cazador (parado justo
   detrás de él), da un paso al costado o bajo el arco hasta que diga **Depart on Quest**: entonces sale **Confirm
   Departure**.
+
+**Vida de los monstruos, misiones de Moga y monstruos chicos** (tres opciones del MHGU para Android, en el engranaje,
+**Multijugador**):
+
+- **Vida de los monstruos:** la vida de los monstruos grandes en las misiones de Puerto Tanzia según la cantidad de
+  cazadores en la misión, un valor para 1, 2, 3 y 4 cazadores (x1.00 es la del juego, como viene). Se aplica desde la
+  próxima misión. En el puerto de otro se usan los valores de su anfitrión, así todos pelean contra el mismo monstruo
+  (quien juega con Azahar ve la vida del juego). Las misiones de Moga jugadas en Moga quedan como en el juego.
+- **Misiones de Moga en Puerto Tanzia** (activado como viene): L o R en la lista de misiones de un nivel en el mostrador
+  del puerto muestra las misiones de la aldea Moga de ese nivel que tu partida tiene desbloqueadas, para jugarlas con
+  otros; L o R otra vez, las del puerto. Quien se une a una no necesita nada más. La vida de sus monstruos grandes:
+  **Misiones de Moga en el puerto** (x2.00 como viene, en la página **Vida de los monstruos**) y después el valor de los
+  cazadores.
+- **Sincronizar monstruos chicos** (activado como viene): en una misión con otros, el primer cazador que llega a una zona
+  mueve sus monstruos chicos y los demás ven los mismos en los mismos lugares (el juego los mueve aparte en cada teléfono).
+  Todos lo necesitan activado.
 
 Jugado durante el desarrollo: un teléfono y una PC en un hub y en una misma red, cada uno de anfitrión, con misiones juntos
 de 8 a 10 minutos sin que nadie se cortara; dos teléfonos en un hub, con una misión juntos; y una misión entera entre un
@@ -508,6 +531,7 @@ Titulares de derechos: abran un issue para ponerse en contacto.
 - MH3U para Android y PC está hecho a partir de [MH4U para Android y PC](https://github.com/khorne-hub/4u-native), del
   mismo autor; también del mismo autor, [MHGU para Android y PC](https://github.com/khorne-hub/gu-native). Partes de la
   versión de PC (sus datos de la PC, su lector de zip y Discord Rich Presence) siguen a las del MHGU para PC.
+- Servidor de hubs predeterminado: meoli.viewdns.net, de Klark231.
 - Aportaron al desarrollo:
   - tabarong
   - Klark231

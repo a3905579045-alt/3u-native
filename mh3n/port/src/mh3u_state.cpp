@@ -16,6 +16,15 @@
 #include <vector>
 
 #include <fmt/format.h>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>  // (research: mh3u_calls)
+#endif
 
 extern "C" {
 #include "recomp.h"  // (RCodeInfo)
@@ -99,6 +108,12 @@ void Configure(const Settings& s) {
 // frame (a session driven by hand: MH4N_SET_LIVE)
 std::string dump_file;
 u32 dump_address = 0, dump_size = 0;
+// (research) mh3u_poke = <hex address> <hex bytes>: those bytes written to guest memory at the next frame
+u32 poke_address = 0;
+std::vector<u8> poke_bytes;
+// (research) mh3u_calls = <file>: every function's calls so far (address and count, a line each) written to the file at
+// the next frame, from a diagnostic code library (-DRC_CALL_COUNTS: its rc_call_counts); Windows only
+std::string calls_file;
 
 bool SetOption(const std::string& key, const std::string& value) {
     if (key == "mh3u_probe") {
@@ -107,6 +122,25 @@ bool SetOption(const std::string& key, const std::string& value) {
     }
     if (key == "mh3u_sign") return SetSignProbe(value);
     if (key == "mh3u_one") return OneScreen::SetOption(value);
+    if (key == "mh3u_calls") {
+        std::lock_guard lock(settings_mutex);
+        calls_file = value;
+        return true;
+    }
+    if (key == "mh3u_poke") {
+        char hex[1024] = {};
+        unsigned a = 0;
+        if (std::sscanf(value.c_str(), "%x %1023s", &a, hex) != 2) return false;
+        std::vector<u8> bytes;
+        for (std::size_t i = 0; hex[i] && hex[i + 1]; i += 2) {
+            unsigned b = 0;
+            if (std::sscanf(hex + i, "%2x", &b) != 1) return false;
+            bytes.push_back(static_cast<u8>(b));
+        }
+        std::lock_guard lock(settings_mutex);
+        poke_address = a, poke_bytes = bytes;
+        return true;
+    }
     if (key == "mh3u_dump") {
         char file[260] = {};
         unsigned a = 0, n = 0;
@@ -136,6 +170,40 @@ void Frame(const Memory& memory, std::uint32_t frame) {
         {
             std::lock_guard lock(settings_mutex);
             file.swap(dump_file), a = dump_address, n = dump_size;
+        }
+#ifdef _WIN32
+        std::string cf;
+        {
+            std::lock_guard lock(settings_mutex);
+            cf.swap(calls_file);
+        }
+        if (!cf.empty()) {
+            using CallCounts = u32 (*)(u32*, u32);
+            HMODULE lib = GetModuleHandleA("mh3u_code_native.dll");
+            const auto counts = lib ? reinterpret_cast<CallCounts>(reinterpret_cast<void*>(GetProcAddress(lib, "rc_call_counts")))
+                                    : nullptr;
+            if (counts == nullptr) {
+                Log("calls: no rc_call_counts in the code library (a -DRC_CALL_COUNTS one is needed)");
+            } else {
+                std::vector<u32> pairs(2 * (counts(nullptr, 0) + 1024));
+                const u32 n = counts(pairs.data(), static_cast<u32>(pairs.size() / 2));
+                if (std::FILE* f = std::fopen(cf.c_str(), "w")) {
+                    for (u32 i = 0; i < n; ++i) std::fprintf(f, "%08x %u\n", pairs[2 * i], pairs[2 * i + 1]);
+                    std::fclose(f);
+                }
+                Log(fmt::format("calls: frame {}, {} functions to {}", frame, n, cf));
+            }
+        }
+#endif
+        std::vector<u8> poke;
+        u32 pa = 0;
+        {
+            std::lock_guard lock(settings_mutex);
+            poke.swap(poke_bytes), pa = poke_address;
+        }
+        if (!poke.empty() && g.Ok(pa, static_cast<u32>(poke.size()))) {
+            std::memcpy(memory.mem + pa, poke.data(), poke.size());
+            Log(fmt::format("poke: frame {} {:08x} {} bytes", frame, pa, poke.size()));
         }
         if (!file.empty()) {
             std::FILE* f = std::fopen(file.c_str(), "wb");

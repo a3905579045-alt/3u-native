@@ -8,6 +8,8 @@
 # game's function (same object layout).
 0x005920b0 sMain::updateFrameTiming   # frame-rate cap and pacing: the same code as MH4U's 0x006442f8 (cap f32 at +0x30, rate +0x2c, delta +0x5c); the game's own cap is off (3000), the port caps it at the console's 30 or the app's limit
 0x00838a94 uEnemy::addPartDamage      # the damage numbers' "By hit" (hunt_aids.cpp): the hit step 0x00983ce4 hands each hit's total to it (its only caller, at 0x00984b68) with the hit in r4 (+0x0e how well it landed, +0x48 fixed, +0x50 the elements) and its raw and element parts in s16 / s17
+0x002dbc8c mh3u:sEnemyNet::receive     # the small monsters synced (mh3u_online.cpp): the monsters' network receive (net, sender, message: + 4 the id, + 3 the kind); a small monster's message dropped on its master and from another area
+0x00614bbc mh3u:sLobby::makeQuestList  # Moga's quests at Port Tanzia's counter (mh3u_online.cpp): the counter's list of a level (a page of 8, sLobby+0x6248) made with sGame+0x41 as Moga's while Moga's are shown
 # ---- mh3u-qol (port/src/mh3u_qol.cpp: MH3U's gameplay features) ----
 0x00267104 uGameCamera::turnByInput   # the hunter's camera turned by its actions (6/8 the yaw, L, the Target Cam): data+0x94 yaw, +0x90 pitch; the mouse's turn and the lock-on after it
 0x008afc28 uPlayer::updateInput   # the hunter's input step each frame (its vtable's; [hunter+0xd5c]+0x194 the pad words and the action bits it builds): hold A to gather, the flex's and the sharpening's cancel
